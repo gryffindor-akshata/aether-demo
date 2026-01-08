@@ -115,6 +115,40 @@ describe('Calculator Module - Standalone Functions', () => {
       expect(result).toHaveProperty('operation');
       expect(result).toHaveProperty('operands');
     });
+
+    it('should throw CalculatorError when minuend is NaN', () => {
+      expect(() => subtract(NaN, 5)).toThrow(CalculatorError);
+      expect(() => subtract(NaN, 5)).toThrow('Cannot perform subtraction with NaN values');
+    });
+
+    it('should throw CalculatorError when subtrahend is NaN', () => {
+      expect(() => subtract(10, NaN)).toThrow(CalculatorError);
+      expect(() => subtract(10, NaN)).toThrow('Cannot perform subtraction with NaN values');
+    });
+
+    it('should throw CalculatorError when both operands are NaN', () => {
+      expect(() => subtract(NaN, NaN)).toThrow(CalculatorError);
+    });
+
+    it('should handle Infinity in subtraction', () => {
+      const result = subtract(Infinity, 1);
+      expect(result.value).toBe(Infinity);
+    });
+
+    it('should handle negative Infinity in subtraction', () => {
+      const result = subtract(-Infinity, 1);
+      expect(result.value).toBe(-Infinity);
+    });
+
+    it('should handle subtracting Infinity', () => {
+      const result = subtract(10, Infinity);
+      expect(result.value).toBe(-Infinity);
+    });
+
+    it('should return NaN when subtracting Infinity from Infinity', () => {
+      const result = subtract(Infinity, Infinity);
+      expect(result.value).toBeNaN();
+    });
   });
 
   describe('multiply()', () => {
@@ -230,6 +264,31 @@ describe('Calculator Module - Standalone Functions', () => {
     it('should handle division resulting in infinity (large dividend, small divisor)', () => {
       const result = divide(Number.MAX_VALUE, 0.1);
       expect(result.value).toBe(Infinity);
+    });
+
+    it('should throw CalculatorError when dividend is Infinity', () => {
+      expect(() => divide(Infinity, 5)).toThrow(CalculatorError);
+      expect(() => divide(Infinity, 5)).toThrow('Cannot perform division with Infinity values');
+    });
+
+    it('should throw CalculatorError when divisor is Infinity', () => {
+      expect(() => divide(10, Infinity)).toThrow(CalculatorError);
+      expect(() => divide(10, Infinity)).toThrow('Cannot perform division with Infinity values');
+    });
+
+    it('should throw CalculatorError when dividend is negative Infinity', () => {
+      expect(() => divide(-Infinity, 5)).toThrow(CalculatorError);
+      expect(() => divide(-Infinity, 5)).toThrow('Cannot perform division with Infinity values');
+    });
+
+    it('should throw CalculatorError when divisor is negative Infinity', () => {
+      expect(() => divide(10, -Infinity)).toThrow(CalculatorError);
+      expect(() => divide(10, -Infinity)).toThrow('Cannot perform division with Infinity values');
+    });
+
+    it('should throw CalculatorError when both operands are Infinity', () => {
+      expect(() => divide(Infinity, Infinity)).toThrow(CalculatorError);
+      expect(() => divide(Infinity, Infinity)).toThrow('Cannot perform division with Infinity values');
     });
   });
 });
@@ -421,6 +480,24 @@ describe('Calculator Class', () => {
       const calc = new Calculator(10);
       expect(() => calc.divide(NaN)).toThrow(CalculatorError);
       expect(() => calc.divide(NaN)).toThrow('Cannot perform division with NaN values');
+    });
+
+    it('should throw CalculatorError when dividing by Infinity', () => {
+      const calc = new Calculator(10);
+      expect(() => calc.divide(Infinity)).toThrow(CalculatorError);
+      expect(() => calc.divide(Infinity)).toThrow('Cannot perform division with Infinity values');
+    });
+
+    it('should throw CalculatorError when dividing by negative Infinity', () => {
+      const calc = new Calculator(10);
+      expect(() => calc.divide(-Infinity)).toThrow(CalculatorError);
+      expect(() => calc.divide(-Infinity)).toThrow('Cannot perform division with Infinity values');
+    });
+
+    it('should throw CalculatorError when current value is Infinity', () => {
+      const calc = new Calculator(Infinity);
+      expect(() => calc.divide(5)).toThrow(CalculatorError);
+      expect(() => calc.divide(5)).toThrow('Cannot perform division with Infinity values');
     });
 
     it('should return this for chaining', () => {
