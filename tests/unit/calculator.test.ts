@@ -26,6 +26,24 @@ describe('Calculator Module', () => {
       expect(() => add(Infinity, 1)).toThrow('Operands must be finite numbers');
       expect(() => add(1, NaN)).toThrow('Operands must be finite numbers');
     });
+
+    it('should handle floating point precision when precision parameter is provided', () => {
+      expect(add(0.1, 0.2, 1)).toBe(0.3);
+      expect(add(0.1, 0.2, 2)).toBe(0.3);
+      expect(add(1.234, 2.345, 2)).toBe(3.58);
+      expect(add(1.234, 2.345, 0)).toBe(4);
+    });
+
+    it('should work without precision parameter for backward compatibility', () => {
+      expect(add(1, 2)).toBe(3);
+      expect(add(0.1, 0.2)).toBeCloseTo(0.3);
+    });
+
+    it('should throw for invalid precision values', () => {
+      expect(() => add(1, 2, -1)).toThrow('Precision must be an integer between 0 and 15');
+      expect(() => add(1, 2, 16)).toThrow('Precision must be an integer between 0 and 15');
+      expect(() => add(1, 2, 1.5)).toThrow('Precision must be an integer between 0 and 15');
+    });
   });
 
   describe('subtract', () => {
