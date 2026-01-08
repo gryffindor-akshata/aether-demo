@@ -31,10 +31,24 @@ export class CalculatorError extends Error {
  * @param a - First operand
  * @param b - Second operand
  * @returns CalculationResult containing the sum
+ * @throws CalculatorError if either operand is NaN or if adding Infinity and -Infinity
  */
 export function add(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform addition with NaN values');
+  }
+
+  const sum = a + b;
+
+  // Handle Infinity edge cases: Infinity + (-Infinity) results in NaN
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    if (Number.isNaN(sum)) {
+      throw new CalculatorError('Cannot add Infinity and -Infinity');
+    }
+  }
+
   return {
-    value: a + b,
+    value: sum,
     operation: 'add',
     operands: [a, b],
   };
@@ -45,8 +59,12 @@ export function add(a: number, b: number): CalculationResult {
  * @param a - First operand (minuend)
  * @param b - Second operand (subtrahend)
  * @returns CalculationResult containing the difference
+ * @throws CalculatorError if either operand is NaN
  */
 export function subtract(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform subtraction with NaN values');
+  }
   return {
     value: a - b,
     operation: 'subtract',
@@ -59,8 +77,16 @@ export function subtract(a: number, b: number): CalculationResult {
  * @param a - First operand
  * @param b - Second operand
  * @returns CalculationResult containing the product
+ * @throws CalculatorError if either operand is NaN or if multiplying zero by Infinity
  */
 export function multiply(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform multiplication with NaN values');
+  }
+  // Handle 0 * Infinity edge case which results in NaN
+  if ((a === 0 && !Number.isFinite(b)) || (b === 0 && !Number.isFinite(a))) {
+    throw new CalculatorError('Cannot multiply zero by Infinity');
+  }
   return {
     value: a * b,
     operation: 'multiply',
@@ -73,11 +99,14 @@ export function multiply(a: number, b: number): CalculationResult {
  * @param a - Dividend
  * @param b - Divisor
  * @returns CalculationResult containing the quotient
- * @throws CalculatorError if divisor is zero or either operand is NaN
+ * @throws CalculatorError if divisor is zero, either operand is NaN, or either operand is Infinity
  */
 export function divide(a: number, b: number): CalculationResult {
   if (Number.isNaN(a) || Number.isNaN(b)) {
     throw new CalculatorError('Cannot perform division with NaN values');
+  }
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    throw new CalculatorError('Cannot perform division with Infinity values');
   }
   if (b === 0) {
     throw new CalculatorError('Division by zero is not allowed');
@@ -125,9 +154,23 @@ export class Calculator {
    * Adds a number to the current value.
    * @param value - The number to add
    * @returns this for method chaining
+   * @throws CalculatorError if adding NaN or if adding Infinity and -Infinity
    */
   add(value: number): this {
-    this.currentValue += value;
+    if (Number.isNaN(value) || Number.isNaN(this.currentValue)) {
+      throw new CalculatorError('Cannot perform addition with NaN values');
+    }
+
+    const sum = this.currentValue + value;
+
+    // Handle Infinity edge cases: Infinity + (-Infinity) results in NaN
+    if (!Number.isFinite(this.currentValue) || !Number.isFinite(value)) {
+      if (Number.isNaN(sum)) {
+        throw new CalculatorError('Cannot add Infinity and -Infinity');
+      }
+    }
+
+    this.currentValue = sum;
     return this;
   }
 
@@ -145,8 +188,19 @@ export class Calculator {
    * Multiplies the current value by a number.
    * @param value - The number to multiply by
    * @returns this for method chaining
+   * @throws CalculatorError if multiplying by NaN or if multiplying zero by Infinity
    */
   multiply(value: number): this {
+    if (Number.isNaN(value) || Number.isNaN(this.currentValue)) {
+      throw new CalculatorError('Cannot perform multiplication with NaN values');
+    }
+    // Handle 0 * Infinity edge case which results in NaN
+    if (
+      (this.currentValue === 0 && !Number.isFinite(value)) ||
+      (value === 0 && !Number.isFinite(this.currentValue))
+    ) {
+      throw new CalculatorError('Cannot multiply zero by Infinity');
+    }
     this.currentValue *= value;
     return this;
   }
@@ -155,11 +209,14 @@ export class Calculator {
    * Divides the current value by a number.
    * @param value - The number to divide by
    * @returns this for method chaining
-   * @throws CalculatorError if dividing by zero or NaN
+   * @throws CalculatorError if dividing by zero, NaN, or Infinity
    */
   divide(value: number): this {
-    if (Number.isNaN(value)) {
+    if (Number.isNaN(value) || Number.isNaN(this.currentValue)) {
       throw new CalculatorError('Cannot perform division with NaN values');
+    }
+    if (!Number.isFinite(value) || !Number.isFinite(this.currentValue)) {
+      throw new CalculatorError('Cannot perform division with Infinity values');
     }
     if (value === 0) {
       throw new CalculatorError('Division by zero is not allowed');
