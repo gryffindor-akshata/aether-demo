@@ -42,8 +42,34 @@ class Calculator:
 
         Returns:
             The sum of a and b
+
+        Raises:
+            TypeError: If inputs are not numeric types
+            ValueError: If inputs are NaN or infinite
         """
-        raise NotImplementedError("add operation not yet implemented")
+        # Validate input types
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            logger.error("Invalid input types: a=%s, b=%s", type(a), type(b))
+            raise TypeError("Both arguments must be numeric (int or float)")
+
+        # Handle special float values
+        import math
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            logger.error("Invalid float value for a: %s", a)
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            logger.error("Invalid float value for b: %s", b)
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        result = a + b
+
+        # Check for overflow (result becoming infinite)
+        if isinstance(result, float) and math.isinf(result):
+            logger.error("Overflow occurred: %s + %s = %s", a, b, result)
+            raise OverflowError("Addition result is too large")
+
+        logger.debug("add(%s, %s) = %s", a, b, result)
+        return result
 
     def subtract(self, a: Number, b: Number) -> Number:
         """
@@ -54,9 +80,35 @@ class Calculator:
             b: Number to subtract
 
         Returns:
-            The difference of a and b
+            The difference of a and b (handles negative results and floating point)
+
+        Raises:
+            TypeError: If inputs are not numeric types
+            ValueError: If inputs are NaN or infinite
         """
-        raise NotImplementedError("subtract operation not yet implemented")
+        # Validate input types
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            logger.error("Invalid input types: a=%s, b=%s", type(a), type(b))
+            raise TypeError("Both arguments must be numeric (int or float)")
+
+        # Handle special float values
+        import math
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            logger.error("Invalid float value for a: %s", a)
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            logger.error("Invalid float value for b: %s", b)
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        result = a - b
+
+        # Check for overflow (result becoming infinite)
+        if isinstance(result, float) and math.isinf(result):
+            logger.error("Overflow occurred: %s - %s = %s", a, b, result)
+            raise OverflowError("Subtraction result is too large")
+
+        logger.debug("subtract(%s, %s) = %s", a, b, result)
+        return result
 
     def multiply(self, a: Number, b: Number) -> Number:
         """
@@ -68,10 +120,47 @@ class Calculator:
 
         Returns:
             The product of a and b
-        """
-        raise NotImplementedError("multiply operation not yet implemented")
 
-    def divide(self, a: Number, b: Number) -> Number:
+        Raises:
+            TypeError: If inputs are not numeric types
+            ValueError: If inputs are NaN or infinite
+            OverflowError: If the result is too large
+        """
+        # Validate input types
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            logger.error("Invalid input types: a=%s, b=%s", type(a), type(b))
+            raise TypeError("Both arguments must be numeric (int or float)")
+
+        # Handle special float values
+        import math
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            logger.error("Invalid float value for a: %s", a)
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            logger.error("Invalid float value for b: %s", b)
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        # Handle multiplication by zero - return integer 0 for consistency
+        if a == 0 or b == 0:
+            logger.debug("multiply(%s, %s) = 0 (multiplication by zero)", a, b)
+            return 0
+
+        result = a * b
+
+        # Check for overflow (result becoming infinite)
+        if isinstance(result, float) and math.isinf(result):
+            logger.error("Overflow occurred: %s * %s = %s", a, b, result)
+            raise OverflowError("Multiplication result is too large")
+
+        # Handle floating point precision issues
+        # Round to 10 decimal places to avoid floating point artifacts
+        if isinstance(result, float):
+            result = round(result, 10)
+
+        logger.debug("multiply(%s, %s) = %s", a, b, result)
+        return result
+
+    def divide(self, a: Number, b: Number) -> float:
         """
         Divide a by b.
 
@@ -80,12 +169,36 @@ class Calculator:
             b: Divisor
 
         Returns:
-            The quotient of a divided by b
+            The quotient of a divided by b (always returns float for precision)
 
         Raises:
+            TypeError: If inputs are not numeric types
+            ValueError: If inputs are NaN or infinite
             CalculatorError: If b is zero
         """
-        raise NotImplementedError("divide operation not yet implemented")
+        import math
+
+        # Validate input types
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            logger.error("Invalid input types: a=%s, b=%s", type(a), type(b))
+            raise TypeError("Both arguments must be numeric (int or float)")
+
+        # Handle special float values
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            logger.error("Invalid float value for a: %s", a)
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            logger.error("Invalid float value for b: %s", b)
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        # Check for division by zero
+        if b == 0:
+            logger.error("Division by zero attempted: %s / %s", a, b)
+            raise CalculatorError("Cannot divide by zero")
+
+        result = a / b
+        logger.debug("divide(%s, %s) = %s", a, b, result)
+        return result
 
 
 # Module-level convenience functions
