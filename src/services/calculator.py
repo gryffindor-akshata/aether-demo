@@ -71,7 +71,7 @@ class Calculator:
         """
         raise NotImplementedError("multiply operation not yet implemented")
 
-    def divide(self, a: Number, b: Number) -> Number:
+    def divide(self, a: Number, b: Number) -> float:
         """
         Divide a by b.
 
@@ -80,12 +80,36 @@ class Calculator:
             b: Divisor
 
         Returns:
-            The quotient of a divided by b
+            The quotient of a divided by b (always returns float for precision)
 
         Raises:
+            TypeError: If inputs are not numeric types
+            ValueError: If inputs are NaN or infinite
             CalculatorError: If b is zero
         """
-        raise NotImplementedError("divide operation not yet implemented")
+        import math
+
+        # Validate input types
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            logger.error("Invalid input types: a=%s, b=%s", type(a), type(b))
+            raise TypeError("Both arguments must be numeric (int or float)")
+
+        # Handle special float values
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            logger.error("Invalid float value for a: %s", a)
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            logger.error("Invalid float value for b: %s", b)
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        # Check for division by zero
+        if b == 0:
+            logger.error("Division by zero attempted: %s / %s", a, b)
+            raise CalculatorError("Cannot divide by zero")
+
+        result = a / b
+        logger.debug("divide(%s, %s) = %s", a, b, result)
+        return result
 
 
 # Module-level convenience functions
