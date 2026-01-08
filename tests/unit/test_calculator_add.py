@@ -55,7 +55,7 @@ class TestCalculatorAdd:
     def test_add_large_floats(self):
         """Test adding large floating point numbers."""
         result = self.calc.add(1e100, 2e100)
-        assert result == 3e100
+        assert abs(result - 3e100) < 1e90  # Account for floating point precision
 
     # Edge case tests
     def test_add_very_small_numbers(self):
