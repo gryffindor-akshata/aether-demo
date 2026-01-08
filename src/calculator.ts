@@ -1,0 +1,170 @@
+/**
+ * Calculator Module
+ * Provides basic arithmetic operations with proper TypeScript types.
+ */
+
+/**
+ * Represents the result of a calculation operation.
+ */
+export interface CalculationResult {
+  /** The computed value */
+  value: number;
+  /** The operation performed */
+  operation: 'add' | 'subtract' | 'multiply' | 'divide';
+  /** The operands used in the calculation */
+  operands: number[];
+}
+
+/**
+ * Custom error class for calculator-related errors.
+ */
+export class CalculatorError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CalculatorError';
+    Object.setPrototypeOf(this, CalculatorError.prototype);
+  }
+}
+
+/**
+ * Adds two numbers together.
+ * @param a - First operand
+ * @param b - Second operand
+ * @returns CalculationResult containing the sum
+ */
+export function add(a: number, b: number): CalculationResult {
+  return {
+    value: a + b,
+    operation: 'add',
+    operands: [a, b],
+  };
+}
+
+/**
+ * Subtracts the second number from the first.
+ * @param a - First operand (minuend)
+ * @param b - Second operand (subtrahend)
+ * @returns CalculationResult containing the difference
+ */
+export function subtract(a: number, b: number): CalculationResult {
+  return {
+    value: a - b,
+    operation: 'subtract',
+    operands: [a, b],
+  };
+}
+
+/**
+ * Multiplies two numbers together.
+ * @param a - First operand
+ * @param b - Second operand
+ * @returns CalculationResult containing the product
+ */
+export function multiply(a: number, b: number): CalculationResult {
+  return {
+    value: a * b,
+    operation: 'multiply',
+    operands: [a, b],
+  };
+}
+
+/**
+ * Divides the first number by the second.
+ * @param a - Dividend
+ * @param b - Divisor
+ * @returns CalculationResult containing the quotient
+ * @throws CalculatorError if divisor is zero or either operand is NaN
+ */
+export function divide(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform division with NaN values');
+  }
+  if (b === 0) {
+    throw new CalculatorError('Division by zero is not allowed');
+  }
+  return {
+    value: a / b,
+    operation: 'divide',
+    operands: [a, b],
+  };
+}
+
+/**
+ * A stateful calculator class supporting method chaining.
+ */
+export class Calculator {
+  private currentValue: number;
+
+  /**
+   * Creates a new Calculator instance.
+   * @param initialValue - The starting value (defaults to 0)
+   */
+  constructor(initialValue: number = 0) {
+    this.currentValue = initialValue;
+  }
+
+  /**
+   * Gets the current value of the calculator.
+   * @returns The current value
+   */
+  getValue(): number {
+    return this.currentValue;
+  }
+
+  /**
+   * Resets the calculator to a specified value.
+   * @param value - The value to reset to (defaults to 0)
+   * @returns this for method chaining
+   */
+  reset(value: number = 0): this {
+    this.currentValue = value;
+    return this;
+  }
+
+  /**
+   * Adds a number to the current value.
+   * @param value - The number to add
+   * @returns this for method chaining
+   */
+  add(value: number): this {
+    this.currentValue += value;
+    return this;
+  }
+
+  /**
+   * Subtracts a number from the current value.
+   * @param value - The number to subtract
+   * @returns this for method chaining
+   */
+  subtract(value: number): this {
+    this.currentValue -= value;
+    return this;
+  }
+
+  /**
+   * Multiplies the current value by a number.
+   * @param value - The number to multiply by
+   * @returns this for method chaining
+   */
+  multiply(value: number): this {
+    this.currentValue *= value;
+    return this;
+  }
+
+  /**
+   * Divides the current value by a number.
+   * @param value - The number to divide by
+   * @returns this for method chaining
+   * @throws CalculatorError if dividing by zero or NaN
+   */
+  divide(value: number): this {
+    if (Number.isNaN(value)) {
+      throw new CalculatorError('Cannot perform division with NaN values');
+    }
+    if (value === 0) {
+      throw new CalculatorError('Division by zero is not allowed');
+    }
+    this.currentValue /= value;
+    return this;
+  }
+}
