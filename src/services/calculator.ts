@@ -42,14 +42,25 @@ function validateOperands(a: number, b: number): void {
 }
 
 /**
- * Adds two numbers
+ * Adds two numbers with optional precision handling for floating point arithmetic
  * @param a - First operand
  * @param b - Second operand
+ * @param precision - Optional decimal precision (0-15). When provided, result is rounded to this many decimal places.
  * @returns The sum of a and b
  */
-export function add(a: number, b: number): number {
+export function add(a: number, b: number, precision?: number): number {
   validateOperands(a, b);
-  return a + b;
+  const sum = a + b;
+
+  if (precision !== undefined) {
+    if (!Number.isInteger(precision) || precision < 0 || precision > 15) {
+      throw new Error('Precision must be an integer between 0 and 15');
+    }
+    const factor = Math.pow(10, precision);
+    return Math.round(sum * factor) / factor;
+  }
+
+  return sum;
 }
 
 /**
