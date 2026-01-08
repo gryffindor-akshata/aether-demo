@@ -53,9 +53,22 @@ class Calculator:
             The sum of a and b.
 
         Raises:
-            NotImplementedError: This operation is not yet implemented.
+            TypeError: If either argument is not numeric.
+            ValueError: If either argument is NaN or infinite.
         """
-        raise NotImplementedError("add operation not yet implemented")
+        # Type validation
+        if not isinstance(a, (int, float)):
+            raise TypeError("Both arguments must be numeric")
+        if not isinstance(b, (int, float)):
+            raise TypeError("Both arguments must be numeric")
+
+        # Check for NaN and infinity
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        return a + b
 
     def subtract(self, a: Number, b: Number) -> Number:
         """
@@ -66,12 +79,25 @@ class Calculator:
             b: The second number (subtrahend).
 
         Returns:
-            The difference of a and b.
+            The difference of a and b (a - b).
 
         Raises:
-            NotImplementedError: This operation is not yet implemented.
+            TypeError: If either argument is not numeric.
+            ValueError: If either argument is NaN or infinite.
         """
-        raise NotImplementedError("subtract operation not yet implemented")
+        # Type validation
+        if not isinstance(a, (int, float)):
+            raise TypeError("Both arguments must be numeric")
+        if not isinstance(b, (int, float)):
+            raise TypeError("Both arguments must be numeric")
+
+        # Check for NaN and infinity
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        return a - b
 
     def multiply(self, a: Number, b: Number) -> Number:
         """
@@ -85,9 +111,22 @@ class Calculator:
             The product of a and b.
 
         Raises:
-            NotImplementedError: This operation is not yet implemented.
+            TypeError: If either argument is not numeric.
+            ValueError: If either argument is NaN or infinite.
         """
-        raise NotImplementedError("multiply operation not yet implemented")
+        # Type validation
+        if not isinstance(a, (int, float)):
+            raise TypeError("Both arguments must be numeric")
+        if not isinstance(b, (int, float)):
+            raise TypeError("Both arguments must be numeric")
+
+        # Check for NaN and infinity
+        if isinstance(a, float) and (math.isnan(a) or math.isinf(a)):
+            raise ValueError("Input 'a' cannot be NaN or infinite")
+        if isinstance(b, float) and (math.isnan(b) or math.isinf(b)):
+            raise ValueError("Input 'b' cannot be NaN or infinite")
+
+        return a * b
 
     def divide(self, a: Number, b: Number) -> float:
         """
@@ -102,8 +141,7 @@ class Calculator:
 
         Raises:
             TypeError: If either argument is not numeric.
-            ValueError: If either argument is NaN or infinite.
-            CalculatorError: If attempting to divide by zero.
+            ValueError: If either argument is NaN, infinite, or if dividing by zero.
         """
         # Type validation
         if not isinstance(a, (int, float)):
@@ -119,7 +157,7 @@ class Calculator:
 
         # Division by zero check
         if b == 0:
-            raise CalculatorError("Cannot divide by zero")
+            raise ValueError("Cannot divide by zero")
 
         return float(a) / float(b)
 
@@ -142,7 +180,8 @@ def add(a: Number, b: Number) -> Number:
         The sum of a and b.
 
     Raises:
-        NotImplementedError: This operation is not yet implemented.
+        TypeError: If either argument is not numeric.
+        ValueError: If either argument is NaN or infinite.
     """
     return _calculator.add(a, b)
 
@@ -158,10 +197,11 @@ def subtract(a: Number, b: Number) -> Number:
         b: The second number (subtrahend).
 
     Returns:
-        The difference of a and b.
+        The difference of a and b (a - b).
 
     Raises:
-        NotImplementedError: This operation is not yet implemented.
+        TypeError: If either argument is not numeric.
+        ValueError: If either argument is NaN or infinite.
     """
     return _calculator.subtract(a, b)
 
@@ -180,7 +220,8 @@ def multiply(a: Number, b: Number) -> Number:
         The product of a and b.
 
     Raises:
-        NotImplementedError: This operation is not yet implemented.
+        TypeError: If either argument is not numeric.
+        ValueError: If either argument is NaN or infinite.
     """
     return _calculator.multiply(a, b)
 
@@ -200,7 +241,6 @@ def divide(a: Number, b: Number) -> float:
 
     Raises:
         TypeError: If either argument is not numeric.
-        ValueError: If either argument is NaN or infinite.
-        CalculatorError: If attempting to divide by zero.
+        ValueError: If either argument is NaN, infinite, or if dividing by zero.
     """
     return _calculator.divide(a, b)
