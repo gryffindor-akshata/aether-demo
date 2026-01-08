@@ -26,8 +26,12 @@ export interface CalculationResult {
  * @param a - First operand
  * @param b - Second operand
  * @returns The result of the addition
+ * @throws CalculatorError if either operand is NaN
  */
 export function add(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform addition with NaN values');
+  }
   return {
     value: a + b,
     operation: 'add',
@@ -40,8 +44,12 @@ export function add(a: number, b: number): CalculationResult {
  * @param a - First operand (minuend)
  * @param b - Second operand (subtrahend)
  * @returns The result of the subtraction
+ * @throws CalculatorError if either operand is NaN
  */
 export function subtract(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot subtract with NaN values');
+  }
   return {
     value: a - b,
     operation: 'subtract',
@@ -54,10 +62,21 @@ export function subtract(a: number, b: number): CalculationResult {
  * @param a - First operand
  * @param b - Second operand
  * @returns The result of the multiplication
+ * @throws CalculatorError if either operand is NaN or if the result overflows
  */
 export function multiply(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot multiply with NaN values');
+  }
+
+  const result = a * b;
+
+  if (!Number.isFinite(result) && Number.isFinite(a) && Number.isFinite(b)) {
+    throw new CalculatorError('Multiplication result overflows');
+  }
+
   return {
-    value: a * b,
+    value: result,
     operation: 'multiply',
     operands: [a, b],
   };
@@ -68,9 +87,12 @@ export function multiply(a: number, b: number): CalculationResult {
  * @param a - First operand (dividend)
  * @param b - Second operand (divisor)
  * @returns The result of the division
- * @throws CalculatorError if attempting to divide by zero
+ * @throws CalculatorError if attempting to divide by zero or if inputs are NaN
  */
 export function divide(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform division with NaN values');
+  }
   if (b === 0) {
     throw new CalculatorError('Division by zero is not allowed');
   }
@@ -108,25 +130,44 @@ export class Calculator {
 
   /**
    * Adds a value to the current value.
+   * @throws CalculatorError if value is NaN
    */
   add(value: number): this {
+    if (Number.isNaN(value)) {
+      throw new CalculatorError('Cannot perform addition with NaN values');
+    }
     this.currentValue += value;
     return this;
   }
 
   /**
    * Subtracts a value from the current value.
+   * @throws CalculatorError if value is NaN
    */
   subtract(value: number): this {
+    if (Number.isNaN(value)) {
+      throw new CalculatorError('Cannot subtract with NaN values');
+    }
     this.currentValue -= value;
     return this;
   }
 
   /**
    * Multiplies the current value by a given value.
+   * @throws CalculatorError if value is NaN or if the result overflows
    */
   multiply(value: number): this {
-    this.currentValue *= value;
+    if (Number.isNaN(value)) {
+      throw new CalculatorError('Cannot multiply with NaN values');
+    }
+
+    const result = this.currentValue * value;
+
+    if (!Number.isFinite(result) && Number.isFinite(this.currentValue) && Number.isFinite(value)) {
+      throw new CalculatorError('Multiplication result overflows');
+    }
+
+    this.currentValue = result;
     return this;
   }
 
