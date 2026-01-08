@@ -31,10 +31,24 @@ export class CalculatorError extends Error {
  * @param a - First operand
  * @param b - Second operand
  * @returns CalculationResult containing the sum
+ * @throws CalculatorError if either operand is NaN or if adding Infinity and -Infinity
  */
 export function add(a: number, b: number): CalculationResult {
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new CalculatorError('Cannot perform addition with NaN values');
+  }
+
+  const sum = a + b;
+
+  // Handle Infinity edge cases: Infinity + (-Infinity) results in NaN
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    if (Number.isNaN(sum)) {
+      throw new CalculatorError('Cannot add Infinity and -Infinity');
+    }
+  }
+
   return {
-    value: a + b,
+    value: sum,
     operation: 'add',
     operands: [a, b],
   };
@@ -125,9 +139,23 @@ export class Calculator {
    * Adds a number to the current value.
    * @param value - The number to add
    * @returns this for method chaining
+   * @throws CalculatorError if adding NaN or if adding Infinity and -Infinity
    */
   add(value: number): this {
-    this.currentValue += value;
+    if (Number.isNaN(value) || Number.isNaN(this.currentValue)) {
+      throw new CalculatorError('Cannot perform addition with NaN values');
+    }
+
+    const sum = this.currentValue + value;
+
+    // Handle Infinity edge cases: Infinity + (-Infinity) results in NaN
+    if (!Number.isFinite(this.currentValue) || !Number.isFinite(value)) {
+      if (Number.isNaN(sum)) {
+        throw new CalculatorError('Cannot add Infinity and -Infinity');
+      }
+    }
+
+    this.currentValue = sum;
     return this;
   }
 
