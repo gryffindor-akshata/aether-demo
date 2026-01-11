@@ -15,6 +15,11 @@ def hello():
 
     Returns:
         JSON response with hello message and HTTP 200 status.
+        On error, returns JSON error response with HTTP 500 status.
     """
-    logger.debug("Hello endpoint called")
-    return jsonify({"message": "Hello, World!"}), 200
+    try:
+        logger.debug("Hello endpoint called")
+        return jsonify({"message": "Hello, World!"}), 200
+    except Exception as e:
+        logger.exception("Unexpected error in hello endpoint: %s", str(e))
+        return jsonify({"error": "Internal server error"}), 500
