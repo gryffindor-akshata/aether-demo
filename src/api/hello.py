@@ -1,0 +1,23 @@
+"""Hello World API blueprint."""
+import logging
+
+from flask import Blueprint, jsonify
+
+logger = logging.getLogger(__name__)
+
+hello_bp = Blueprint("hello", __name__)
+
+
+@hello_bp.route("/hello", methods=["GET"])
+def hello():
+    """Return a Hello World message.
+
+    Returns:
+        JSON response with message and 200 status code.
+    """
+    try:
+        logger.info("Hello endpoint called")
+        return jsonify({"message": "Hello, World!"}), 200
+    except Exception as e:
+        logger.error("Error in hello endpoint: %s", str(e))
+        return jsonify({"error": "Internal server error"}), 500
