@@ -21,6 +21,7 @@ import uvicorn
 
 from aether.database.sqlite_store import get_persistence
 from aether.core.models import TaskStatus
+from src.api.hello import router as hello_router
 
 
 # Create FastAPI app
@@ -38,6 +39,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Include API routers
+app.include_router(hello_router)
 
 # WebSocket connections
 active_connections: List[WebSocket] = []
