@@ -3,10 +3,13 @@
 Provides a simple GET /hello endpoint that returns a greeting message.
 """
 
-from fastapi import APIRouter
+import logging
+
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.get("/hello")
@@ -15,9 +18,19 @@ async def hello() -> JSONResponse:
 
     Returns:
         JSONResponse: JSON response with message field containing "Hello, World!"
+
+    Raises:
+        HTTPException: 500 error if an unexpected error occurs.
     """
-    return JSONResponse(
-        content={"message": "Hello, World!"},
-        status_code=200,
-        media_type="application/json"
-    )
+    try:
+        return JSONResponse(
+            content={"message": "Hello, World!"},
+            status_code=200,
+            media_type="application/json"
+        )
+    except Exception as e:
+        logger.error("Unexpected error in /hello endpoint: %s", str(e))
+        raise HTTPException(
+            status_code=500,
+            detail={"error": "Internal server error", "message": str(e)}
+        )
